@@ -1,0 +1,321 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paper Todo - Aplikasi Tugas Fatih</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --paper-bg: #f0f2f5;
+            --shadow-dark: #d1d9e6;
+            --shadow-light: #ffffff;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--paper-bg);
+            color: #4a5568;
+            overflow-x: hidden;
+            transition: background 0.5s ease;
+        }
+
+        /* Desain Paper Neumorphism */
+        .paper-flat {
+            background: var(--paper-bg);
+            box-shadow: 9px 9px 16px var(--shadow-dark), 
+                        -9px -9px 16px var(--shadow-light);
+            border-radius: 20px;
+        }
+
+        .paper-inset {
+            background: var(--paper-bg);
+            box-shadow: inset 6px 6px 12px var(--shadow-dark), 
+                        inset -6px -6px 12px var(--shadow-light);
+            border-radius: 12px;
+        }
+
+        .paper-btn {
+            background: var(--paper-bg);
+            box-shadow: 5px 5px 10px var(--shadow-dark), 
+                        -5px -5px 10px var(--shadow-light);
+            transition: all 0.2s ease;
+        }
+
+        .paper-btn:active {
+            box-shadow: inset 3px 3px 6px var(--shadow-dark), 
+                        inset -3px -3px 6px var(--shadow-light);
+            transform: scale(0.97);
+        }
+
+        /* Animasi */
+        .page-fade-out {
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 0.5s ease;
+        }
+
+        .page-fade-in {
+            animation: fadeIn 0.6s forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            50% { transform: translateX(8px); }
+            75% { transform: translateX(-8px); }
+        }
+
+        .todo-item {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center">
+
+    <!-- BAGIAN 1: MENU LOGIN -->
+    <div id="login-section" class="w-full max-w-md p-6">
+        <div class="paper-flat p-10 flex flex-col items-center">
+            <div class="w-20 h-20 paper-inset flex items-center justify-center mb-6">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-3.651A7.34 7.34 0 015.25 13H3.042a1 1 0 01-.916-1.401l.93-1.86a3.67 3.67 0 013.288-2.039h3.483c.303 0 .546-.243.546-.547V5.104c0-.304.243-.547.547-.547H14a1 1 0 011 1v1.25c0 .303.243.546.546.546h3.483a3.67 3.67 0 013.288 2.04l.93 1.86a1 1 0 01-.916 1.401H21c0 .24-.047.472-.134.685" />
+                </svg>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-800 mb-2">Masuk Akun</h1>
+            <p class="text-gray-500 text-sm mb-8">Gunakan akun Fatih untuk akses</p>
+
+            <form id="login-form" class="w-full space-y-6">
+                <div id="login-error" class="hidden text-red-500 text-xs font-bold text-center mb-2 uppercase tracking-widest">
+                    Akses Ditolak!
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 uppercase ml-2 mb-2">Username</label>
+                    <input type="text" id="username" required class="w-full p-4 paper-inset outline-none text-gray-700" placeholder="Masukkan nama...">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 uppercase ml-2 mb-2">Password</label>
+                    <input type="password" id="password" required class="w-full p-4 paper-inset outline-none text-gray-700" placeholder="••••">
+                </div>
+                <button type="submit" class="w-full py-4 mt-4 paper-btn rounded-xl font-bold text-blue-600 uppercase tracking-widest">
+                    Masuk
+                </button>
+            </form>
+            <p class="mt-8 text-[10px] text-gray-400 font-medium">PAPER INTERFACE v2.0</p>
+        </div>
+    </div>
+
+    <!-- BAGIAN 2: DASHBOARD / ADMIN PAGE -->
+    <div id="admin-section" class="hidden fixed inset-0 flex h-screen w-full overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-72 h-full p-6 flex flex-col">
+            <div class="paper-flat h-full p-6 flex flex-col">
+                <div class="flex items-center space-x-3 mb-10 px-2">
+                    <div class="w-10 h-10 bg-blue-600 rounded-xl shadow-lg flex items-center justify-center text-white font-bold">F</div>
+                    <span class="font-bold text-xl tracking-tight text-gray-800">Fatih Todo</span>
+                </div>
+
+                <nav class="flex-1 space-y-4">
+                    <button class="w-full flex items-center space-x-3 p-4 paper-inset text-blue-600 font-bold text-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                        <span>Dashboard</span>
+                    </button>
+                    <button class="w-full flex items-center space-x-3 p-4 text-gray-500 hover:text-gray-800 font-semibold text-sm transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012-2"/></svg>
+                        <span>Tugas</span>
+                    </button>
+                </nav>
+
+                <div class="mt-auto">
+                    <button onclick="location.reload()" class="w-full flex items-center space-x-3 p-4 text-red-400 hover:text-red-600 font-bold text-sm uppercase transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-8 overflow-y-auto">
+            <div class="max-w-4xl mx-auto">
+                <header class="mb-10 flex justify-between items-end">
+                    <div>
+                        <h2 class="text-3xl font-extrabold text-gray-800" id="welcome-msg">Halo, Fatih!</h2>
+                        <p class="text-gray-500 mt-1 italic">Kelola produktivitas harianmu di sini.</p>
+                    </div>
+                    <div class="text-right">
+                        <span id="current-date" class="text-xs font-bold text-gray-400 uppercase tracking-widest">Senin, 28 April</span>
+                    </div>
+                </header>
+
+                <!-- Input Section -->
+                <div class="paper-flat p-6 mb-8 flex space-x-4 items-center">
+                    <input type="text" id="todo-input" class="flex-1 p-4 paper-inset outline-none text-gray-700" placeholder="Apa yang ingin kamu kerjakan hari ini?">
+                    <button onclick="addTodo()" class="paper-btn px-8 py-4 rounded-xl text-blue-600 font-extrabold uppercase text-xs tracking-wider">Tambah</button>
+                </div>
+
+                <!-- Stats -->
+                <div class="grid grid-cols-3 gap-6 mb-8">
+                    <div class="paper-flat p-4 text-center">
+                        <span class="block text-2xl font-bold text-gray-800" id="stat-total">0</span>
+                        <span class="text-[10px] font-bold text-gray-400 uppercase">Total Tugas</span>
+                    </div>
+                    <div class="paper-flat p-4 text-center">
+                        <span class="block text-2xl font-bold text-blue-500" id="stat-pending">0</span>
+                        <span class="text-[10px] font-bold text-gray-400 uppercase">Pending</span>
+                    </div>
+                    <div class="paper-flat p-4 text-center">
+                        <span class="block text-2xl font-bold text-green-500" id="stat-done">0</span>
+                        <span class="text-[10px] font-bold text-gray-400 uppercase">Selesai</span>
+                    </div>
+                </div>
+
+                <!-- List Section -->
+                <div id="todo-container" class="space-y-4 pb-10">
+                    <!-- Tugas akan dirender di sini -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Data Login
+        const USERNAME_VAL = "Fatih";
+        const PASSWORD_VAL = "8005";
+
+        // Global State
+        let todos = [];
+
+        // Elements
+        const loginSection = document.getElementById('login-section');
+        const adminSection = document.getElementById('admin-section');
+        const loginForm = document.getElementById('login-form');
+        const loginError = document.getElementById('login-error');
+        const todoInput = document.getElementById('todo-input');
+        const todoContainer = document.getElementById('todo-container');
+
+        // Logic 1: Login Handler
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+
+            if (u === USERNAME_VAL && p === PASSWORD_VAL) {
+                // Berhasil Login
+                loginSection.classList.add('page-fade-out');
+                setTimeout(() => {
+                    loginSection.classList.add('hidden');
+                    adminSection.classList.remove('hidden');
+                    adminSection.classList.add('page-fade-in');
+                    document.body.classList.remove('items-center', 'justify-center');
+                    document.body.style.background = "#f0f2f5";
+                    updateDate();
+                }, 500);
+            } else {
+                // Gagal Login
+                loginError.classList.remove('hidden');
+                loginSection.classList.add('shake');
+                setTimeout(() => loginSection.classList.remove('shake'), 400);
+            }
+        });
+
+        // Logic 2: Todo Management
+        function addTodo() {
+            const val = todoInput.value.trim();
+            if (!val) return;
+
+            const newTodo = {
+                id: Date.now(),
+                text: val,
+                completed: false,
+                createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+
+            todos.unshift(newTodo);
+            todoInput.value = '';
+            renderTodos();
+        }
+
+        function toggleTodo(id) {
+            todos = todos.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
+            renderTodos();
+        }
+
+        function deleteTodo(id) {
+            todos = todos.filter(t => t.id !== id);
+            renderTodos();
+        }
+
+        // Logic 3: Rendering
+        function renderTodos() {
+            todoContainer.innerHTML = '';
+            
+            if (todos.length === 0) {
+                todoContainer.innerHTML = `
+                    <div class="text-center py-20 opacity-30">
+                        <p class="font-bold text-sm uppercase tracking-widest">Belum ada tugas.</p>
+                    </div>
+                `;
+            }
+
+            todos.forEach(todo => {
+                const div = document.createElement('div');
+                div.className = `todo-item paper-flat p-5 flex items-center justify-between transition-all ${todo.completed ? 'opacity-60' : ''}`;
+                
+                div.innerHTML = `
+                    <div class="flex items-center space-x-4">
+                        <button onclick="toggleTodo(${todo.id})" class="w-6 h-6 rounded-lg flex items-center justify-center transition-all ${todo.completed ? 'paper-inset text-green-500' : 'paper-btn text-transparent'}">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                        </button>
+                        <div>
+                            <p class="text-sm font-bold ${todo.completed ? 'line-through text-gray-400' : 'text-gray-700'}">${todo.text}</p>
+                            <span class="text-[9px] font-bold text-gray-400 uppercase tracking-tighter">${todo.createdAt}</span>
+                        </div>
+                    </div>
+                    <button onclick="deleteTodo(${todo.id})" class="text-red-300 hover:text-red-500 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    </button>
+                `;
+                todoContainer.appendChild(div);
+            });
+
+            updateStats();
+        }
+
+        // Logic 4: Utils
+        function updateStats() {
+            document.getElementById('stat-total').innerText = todos.length;
+            document.getElementById('stat-pending').innerText = todos.filter(t => !t.completed).length;
+            document.getElementById('stat-done').innerText = todos.filter(t => t.completed).length;
+        }
+
+        function updateDate() {
+            const options = { weekday: 'long', day: 'numeric', month: 'long' };
+            document.getElementById('current-date').innerText = new Date().toLocaleDateString('id-ID', options);
+        }
+
+        // Support Enter Key
+        todoInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTodo();
+        });
+    </script>
+</body>
+</html>
+
+```
+  
